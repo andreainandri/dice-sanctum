@@ -1,7 +1,7 @@
 // Il suono dei dadi, sintetizzato: nessun campione registrato. Ogni urto ricavato dal moto dei dadi
-// (physics/urti.ts) diventa un colpo breve, diverso per quello che il dado ha toccato: il fondo foderato
-// (un tonfo sordo), il legno di sponde, scivoli e rampa (un colpo asciutto), un altro dado (un ticchettio
-// di resina). I dadi di metallo e di pietra hanno colpi loro: il metallo squilla e la pietra schiocca.
+// (physics/urti.ts) diventa un colpo breve, diverso per quello che il dado ha toccato: il velluto del fondo e
+// della rampa d'uscita (un tonfo sordo), il legno di sponde e scivoli (un colpo asciutto), un altro dado (un
+// ticchettio di resina). I dadi di metallo e di pietra hanno colpi loro: il metallo squilla e la pietra schiocca.
 // La forza dell'urto fa il volume; dentro la torre il colpo suona chiuso nel legno.
 // Il browser lascia suonare soltanto dopo un gesto di chi sta alla pagina: prima il suono tace.
 

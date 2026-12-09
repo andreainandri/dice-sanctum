@@ -29,6 +29,8 @@ import { SERIE, type Serie } from '../shared/serie.ts';
  * a pagina ricaricata. Il registro non si tocca: il DM continua a leggerci tutto.
  */
 const CHIAVE_PULITA = 'dice-sanctum.cronaca-pulita';
+/** Quanto dell'altezza della targa può prendere il risultato: il resto è l'aria sopra e sotto, dentro la cornice. */
+const POSTO_NELLA_TARGA = 0.9;
 
 function leggiPulitura(): number {
   try {
@@ -185,6 +187,7 @@ export class Interfaccia {
   private readonly pannello = elemento<HTMLElement>('dadi');
   private readonly voci = elemento<HTMLOListElement>('voci');
   private readonly risultato = elemento<HTMLDivElement>('risultato');
+  private readonly vassoio = elemento<HTMLElement>('vassoio');
   private readonly avviso = elemento<HTMLDivElement>('avviso');
   private readonly statoPonte = elemento<HTMLDivElement>('stato');
   private readonly banner = elemento<HTMLDivElement>('richieste');
@@ -202,6 +205,10 @@ export class Interfaccia {
 
   constructor(azioni: Azioni, serie: Serie, serieDelMaster: Serie) {
     this.azioni = azioni;
+    // La scena riscrive la misura della targa sul vassoio quando cambia la finestra: quello che ci sta sopra si riadatta.
+    new MutationObserver(() => this.adattaLaTarga()).observe(this.vassoio, { attributes: true, attributeFilter: ['style'] });
+    // Prima dei caratteri veri le righe hanno le misure di un altro carattere.
+    void document.fonts.ready.then(() => this.adattaLaTarga());
     this.costruisciPannello();
     this.costruisciSerie(serie, serieDelMaster);
     const tira = elemento<HTMLButtonElement>('tira');
@@ -472,6 +479,7 @@ export class Interfaccia {
     if (e.nat20) r.append(crea('div', 'naturale', NATURALE_20()));
     if (e.nat1) r.append(crea('div', 'naturale', NATURALE_1()));
     r.hidden = false;
+    this.adattaLaTarga();
   }
 
   /** Il risultato di un lancio del master: ogni tiro con la sua etichetta e il suo totale. */
@@ -491,6 +499,8 @@ export class Interfaccia {
     r.classList.toggle('del-master', delMaster);
     if (delMaster) r.append(crea('div', 'chi', tr({ it: 'Il master', en: 'The DM' })));
     const righe = crea('div', tiri.length === 1 ? 'tiri uno' : tiri.length > 4 ? 'tiri molti' : 'tiri');
+    // Quanti tiri per riga: fino a quattro tutti in fila, oltre tre per riga.
+    righe.style.setProperty('--quanti', String(tiri.length > 4 ? 3 : tiri.length));
     for (const t of tiri) {
       const tiro = crea('div', 'tiro');
       if (t.nat20) tiro.classList.add('nat20');
@@ -502,6 +512,25 @@ export class Interfaccia {
     }
     r.append(righe);
     r.hidden = false;
+    this.adattaLaTarga();
+  }
+
+  /**
+   * Quello che sta sulla targa resta dentro la targa, con ogni finestra e ogni testo. Un tiro solo sta fra i girali;
+   * se la sua etichetta è più larga, i girali si fanno da parte e l'etichetta prende la targa intera. Un risultato più
+   * alto della targa si stringe tutto insieme quanto basta: le righe tengono le loro lettere, più piccole.
+   */
+  private adattaLaTarga(): void {
+    const r = this.risultato;
+    if (r.hidden) return;
+    r.classList.remove('larga');
+    const sola = r.querySelector<HTMLElement>('.tiri.uno .etichetta');
+    if (sola && sola.scrollWidth > sola.clientWidth) r.classList.add('larga');
+    const alta = parseFloat(getComputedStyle(this.vassoio).getPropertyValue('--targa-alta'));
+    // L'altezza senza lo stringere: la trasformazione non tocca la misura dell'impaginato.
+    const quanto = alta > 0 && r.offsetHeight > 0 ? Math.min(1, (alta * POSTO_NELLA_TARGA) / r.offsetHeight) : 1;
+    if (quanto < 1) r.style.setProperty('--stringi', quanto.toFixed(3));
+    else r.style.removeProperty('--stringi');
   }
 
   /** La voce di un lancio del master dietro lo schermo. */

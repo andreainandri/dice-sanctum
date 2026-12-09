@@ -78,7 +78,10 @@ export const FISICA = {
     labbro: 0.4,
     /** Dalla cima dello scivolo più alto all'orlo della bocca. */
     orlo: 1.5,
-    /** Legno liscio: i dadi scivolano (attrito medio col dado 0,2) e rimbalzano meno che sul fondo. */
+    /**
+     * Legno liscio: i dadi scivolano (attrito medio col dado 0,2) e rimbalzano meno che sul fondo. Valgono anche
+     * per la rampa d'uscita, che si vede e si sente di velluto e nella fisica resta come gli scivoli.
+     */
     attrito: 0.2,
     rimbalzo: 0.4,
   },

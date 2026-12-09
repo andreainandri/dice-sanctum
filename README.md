@@ -4,9 +4,9 @@ A 3D dice table with real physics, made for playing tabletop role-playing games 
 
 You roll in your browser, in a walnut dice tower: the dice tumble down the chutes, come out of the arch and roll on the velvet, and you hear every hit. As soon as they stop, the roll reaches the DM's Claude Code session through a small local bridge and an MCP server. The DM can also ask you for a roll: a notice appears on the table with its own ROLL button, and the result comes back inside the same tool call. The DM's own dice (monsters, companions) land on the same tray, in a set of their own, where you watch them stop. And when you cannot be at the table, you can tell the DM to roll for you: your own dice roll all the same, and the log keeps the roll as yours.
 
-![A roll: azure pearl dice come out of the tower's arch and stop on the velvet, and the total appears in gold on the plaque; then the DM's red dice land, and the plaque shows its two rolls with their labels](docs/roll.gif)
+![The DM asks for a Dexterity saving throw in the notice at the top; the ROLL button on the notice is pressed, an ivory d20 comes out of the tower's arch and stops on the green velvet, 19 appears in gold on the plaque, and the roll enters the chronicle marked "asked by the DM"](docs/roll.gif)
 
-![The table: the carved walnut dice tower with the plaque for the total, the court lined with burgundy velvet, one azure pearl d20 kept and one discarded, the DM's request at the top and the chronicle of rolls on the right](docs/table.jpg)
+![Eight azure pearl dice, from the d4 to the two d10s of a d100, come out of the tower and stop on the green velvet with 138 on the plaque; then the same dice change set one after another: Sapphire, Malachite, Ivory, Graphite & Gold, Blizzard, Carnival, Obsidian & Gold, and Azure Pearl again](docs/sets.gif)
 
 *In italiano: [README.it.md](README.it.md)*
 
@@ -95,6 +95,8 @@ tail -n0 -F ~/.local/share/dice-sanctum/tiri.jsonl | grep --line-buffered '"type
 
 ## At the table
 
+![The table: the carved walnut dice tower with the plaque for the total, the court lined with green velvet, a roll with advantage where one azure pearl d20 is kept and the other dimmed, a new request from the DM at the top and the chronicle of rolls on the right](docs/table.jpg)
+
 - **The dice panel** on the left: a click on a die's name adds one, `+` and `−` change the count. The formula field follows the panel, and the panel follows the field.
 - **The formula**: `1d20+5`, `2d20kh1+5`, `4d6kh3`, `8d6`, `1d100`, `2d6+1d4-1`. At most 30 physical dice per roll (a d100 counts as two). The label, optional, says what you are rolling.
 - **ROLL**, **Enter** in the field or **Space** outside the fields: roll. **ADVANTAGE** and **DISADVANTAGE** roll two d20s and keep the higher or the lower, leaving the field as it is. **CLEAR** clears the table: the dice off the tray, the total off the plaque, the fields, and the chronicle. Only the page forgets: the roll log keeps every roll for the DM, and rolls still waiting to reach the bridge stay in the chronicle.
@@ -107,7 +109,14 @@ tail -n0 -F ~/.local/share/dice-sanctum/tiri.jsonl | grep --line-buffered '"type
 - **The connection status** at the top right. Rolls made while disconnected wait in a queue, kept in the browser's storage so they survive closing the window, and leave on their own as soon as the bridge answers, each one once.
 - **Rolls the DM makes for you**, when you have told it you cannot be at the table: your own dice come out of the tower with a line that says "The DM rolls for you", the total goes on the plaque as for your own rolls, and the chronicle marks them "rolled by the DM for you".
 
-![A throw the DM made in the player's place: two azure pearl dice on the velvet, the attack and the damage side by side on the plaque, and in the chronicle both rolls marked "rolled by the DM for you", above the DM's own wolf bite](docs/for-you.jpg)
+<p>
+<img src="docs/fireball.gif" width="49%" alt="A fireball: eight Carnival d6, pumpkin orange with black numbers, tumble out of the tower onto the green velvet, and 35 appears on the plaque">
+<img src="docs/natural-20.gif" width="49%" alt="A Sapphire d20 comes out of the arch and stops with the gem of the 20 on top: a glow lights up around the die, and the plaque shows 25 with NATURAL 20 under it">
+</p>
+
+![The DM's own dice, in oxblood: the ogre's d20 and two d8 for the damage roll out of the tower, and the plaque shows THE DM with both rolls, the greatclub at 7 with a natural 1 and the damage at 9](docs/dm-dice.gif)
+
+![A throw the DM made in the player's place: two azure pearl dice on the green velvet, the attack and the damage side by side on the plaque, and at the top of the chronicle both rolls marked "rolled by the DM for you"; above, the DM's request for a Constitution saving throw is still open](docs/for-you.jpg)
 
 The page speaks English or Italian, following the browser's language; `?lingua=en` or `?lingua=it` in the address picks one. It adapts to the window: below 900 pixels of width the dice and the choice of set move to a strip under the tray and the chronicle opens from a button; in short windows the sets become a grid of swatches, with the name of the chosen one in the heading; in tall, narrow windows the tower shows whole.
 
@@ -199,12 +208,12 @@ Two biases were found and removed on the way. The first: Rapier builds the conta
 - **The total is page text** laid on the plaque: the scene tells the style sheet where the plaque falls on the canvas, at every window size.
 - **The sound is synthesised**, with no recorded samples. The hits are derived from the motion of the dice (a sudden change of velocity beyond what gravity does), so they work the same for a throw simulated on the page and for the recording of a DM's throw. A compressor and a soft limiter on the output keep thirty dice below clipping.
 - **The veins of the dice** come from a noise in space, read at the point of the die under each pixel of the face: they run from one face to the next without a break, as in a die that was really cast. The canvases are painted at startup, with no image files.
-- **The textures** of walnut, velvet and table are photographs generated with FLUX (Black Forest Labs) and prepared for the scene: the baked light removed, relief and roughness extracted. Fonts and textures ship with the project, so the page works offline.
+- **The textures** of walnut, velvet and table are photographs generated with FLUX (Black Forest Labs) and prepared for the scene: the baked light removed, relief and roughness extracted, the velvet dyed green. Fonts and textures ship with the project, so the page works offline.
 
 ## Development
 
 ```sh
-npm test            # 219 tests: notation, geometry, physics, recording, hits, events, bridge, DM dice and their set, MCP server, plugin
+npm test            # 236 tests: notation, geometry, physics, recording, hits, events, bridge, DM dice and their set, MCP server, plugin
 npm run typecheck
 npm run build       # the page into dist/client
 npm run dev         # the page from source at 127.0.0.1:4778, without the bridge

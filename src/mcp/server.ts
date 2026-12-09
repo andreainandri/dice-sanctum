@@ -103,7 +103,7 @@ function guasto(e: unknown): CallToolResult {
 }
 
 const server = new McpServer(
-  { name: 'dice-sanctum', version: '0.3.0' },
+  { name: 'dice-sanctum', version: '0.4.0' },
   {
     // La chiave dei canali di Claude Code: con questa la sessione ascolta le notifiche del server.
     capabilities: { experimental: { 'claude/channel': {} } },

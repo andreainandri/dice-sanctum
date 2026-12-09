@@ -562,6 +562,11 @@ button:disabled {
   --girale-destro: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='16 3 102 38'%3E%3Cdefs%3E%3ClinearGradient id='o' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fbeecb'/%3E%3Cstop offset='0.45' stop-color='%23e4bd72'/%3E%3Cstop offset='1' stop-color='%239a6a26'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(134,0) scale(-1,1)' fill='none' stroke='url(%23o)' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-width='2.1' d='M18,24.6C30,20 42,20 58,25C72,30 86,30 97,22C104,16 101,7 93,8C87,9 85,15 90,18'/%3E%3Cpath stroke-width='1.7' d='M58,25C66,35 80,38 89,33C95,29 93,23 88,25'/%3E%3Cpath stroke-width='1.6' d='M40,21C38,12 46,6 54,9C59,11 58,17 54,17'/%3E%3Cpath stroke='none' fill='url(%23o)' d='M97,22C103,17 111,17 117,21C111,25 103,27 97,22Z'/%3E%3C/g%3E%3C/svg%3E");
   --cifre: linear-gradient(180deg, #fbeecb 0%, #ecc983 34%, #c9973f 62%, #8f6122 100%);
   --rilievo: drop-shadow(0 1px 0 rgba(255, 240, 200, 0.25)) drop-shadow(0 2px 1px #1a0d05) drop-shadow(0 5px 10px rgba(0, 0, 0, 0.75));
+  /*
+   * Lo spazio fra i due girali, con un po' d'aria: i girali stanno nel 72% della targa e sono larghi 102/38 della
+   * loro altezza, che è mezza targa (2 × 0,5 × 102/38 = 2,684).
+   */
+  --fra-i-girali: calc(var(--targa-larga, 400px) * 0.68 - var(--targa-alta, 80px) * 2.684);
 }
 
 /* I due girali d'oro ai lati del totale: stanno sulla targa anche quando è vuota. */
@@ -591,7 +596,8 @@ button:disabled {
   top: var(--targa-y, 60px);
   left: var(--targa-x, 50%);
   width: calc(var(--targa-larga, 400px) * 0.97);
-  transform: translate(-50%, -50%);
+  /* --stringi lo scrive la pagina quando il risultato è più alto della targa. */
+  transform: translate(-50%, -50%) scale(var(--stringi, 1));
   text-align: center;
   pointer-events: none;
 }
@@ -662,19 +668,21 @@ button:disabled {
 }
 
 #risultato.piu-tiri .tiri {
+  --fra-i-tiri: calc(var(--targa-larga, 400px) * 0.045);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: flex-start;
-  gap: 0 calc(var(--targa-larga, 400px) * 0.045);
+  gap: 0 var(--fra-i-tiri);
 }
 
+/* Ognuno la sua parte della riga, spazi compresi: quanti ne dice --quanti stanno in fila senza andare a capo. */
 #risultato.piu-tiri .tiro {
   display: flex;
   flex-direction: column;
   align-items: center;
   min-width: 0;
-  max-width: 23%;
+  max-width: calc((100% - (var(--quanti, 4) - 1) * var(--fra-i-tiri)) / var(--quanti, 4) - 1px);
 }
 
 #risultato.piu-tiri .tiro .etichetta {
@@ -699,7 +707,16 @@ button:disabled {
 
 /* Un tiro solo: sta in mezzo, fra i girali. */
 #risultato.piu-tiri .tiri.uno .tiro {
-  max-width: 44%;
+  max-width: var(--fra-i-girali);
+}
+
+/* Un'etichetta che fra i girali non ci sta: i girali si fanno da parte, e lei prende la targa intera. */
+#vassoio:has(#risultato.larga:not([hidden]))::before {
+  opacity: 0;
+}
+
+#risultato.piu-tiri.larga .tiri.uno .tiro {
+  max-width: 100%;
 }
 
 #risultato.piu-tiri .tiri.uno .totale {
@@ -708,14 +725,13 @@ button:disabled {
 
 /* Oltre quattro: etichetta e totale sulla stessa riga, su più righe. */
 #risultato.piu-tiri .tiri.molti {
-  gap: 0 calc(var(--targa-larga, 400px) * 0.035);
+  --fra-i-tiri: calc(var(--targa-larga, 400px) * 0.035);
 }
 
 #risultato.piu-tiri .tiri.molti .tiro {
   flex-direction: row;
   align-items: baseline;
   gap: 0.4em;
-  max-width: 31%;
 }
 
 /* In tanti il naturale lo dice il colore del totale: la scritta non ci sta. */

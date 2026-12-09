@@ -70,6 +70,24 @@ function scatolaInCentimetri(l: number, a: number, p: number, scarto: number): T
   return g;
 }
 
+/**
+ * Le UV di un pezzo di velluto fuori dalla corte (la rampa della torre): la foto del fondo proiettata dall'alto,
+ * alla scala della corte e centrata sul pezzo, così il pelo è lo stesso del fondo. La rampa è larga quanto la
+ * corte: lungo le pareti della torre ha l'ombra cotta dell'angolo, come il fondo lungo le sponde.
+ */
+function vellutoDallAlto(g: THREE.BufferGeometry, corte: { x0: number; x1: number; z0: number; z1: number }): void {
+  g.computeBoundingBox();
+  const b = g.boundingBox!;
+  const cx = (b.min.x + b.max.x) / 2;
+  const cz = (b.min.z + b.max.z) / 2;
+  const posizioni = g.getAttribute('position');
+  const uv = g.getAttribute('uv');
+  for (let i = 0; i < posizioni.count; i++) {
+    uv.setXY(i, 0.5 + (posizioni.getX(i) - cx) / (corte.x1 - corte.x0), 0.5 - (posizioni.getZ(i) - cz) / (corte.z1 - corte.z0));
+  }
+  uv.needsUpdate = true;
+}
+
 export class Scena {
   readonly renderer: THREE.WebGLRenderer;
   private readonly scena = new THREE.Scene();
@@ -211,7 +229,8 @@ export class Scena {
     piano.rotateX(-Math.PI / 2);
     piano.translate((corte.x0 + corte.x1) / 2, 0, (corte.z0 + corte.z1) / 2);
     // La foto del velluto ha le proporzioni della corte e la copre una volta sola.
-    this.aggiungi(piano, materialeVelluto(trame.velluto, aniso), { getta: false, riceve: true });
+    const velluto = materialeVelluto(trame.velluto, aniso);
+    this.aggiungi(piano, velluto, { getta: false, riceve: true });
 
     const tavola = uvInCentimetri(new THREE.PlaneGeometry(400, 400), 400, 400);
     tavola.rotateX(-Math.PI / 2);
@@ -225,16 +244,17 @@ export class Scena {
       anisotropia: aniso,
     });
     this.aggiungi(tavola, assi, { getta: false, riceve: true });
-    this.costruisciTorre(noce);
+    this.costruisciTorre(noce, velluto);
   }
 
   /**
    * La torre dei dadi, nello stesso noce del vassoio e con le misure della fisica: la parete di fondo, le
    * due di fianco e la facciata verso la corte sopra l'arco, vestita dei suoi intagli (vedi facciata.ts).
    * Le pareti di fuori stanno sulla cornice del vassoio. Dentro, gli scivoli sono di noce e la rampa
-   * d'uscita d'acero chiaro, con una luce calda sotto l'arco: è da lì che arrivano i dadi.
+   * d'uscita è del velluto del fondo, che così entra sotto l'arco; una luce calda sotto l'arco dice da dove
+   * arrivano i dadi.
    */
-  private costruisciTorre(noce: THREE.MeshStandardMaterial): void {
+  private costruisciTorre(noce: THREE.MeshStandardMaterial, velluto: THREE.MeshStandardMaterial): void {
     const t = misureTorre(this.cfg);
     const B = this.cfg.vassoio.sponda;
     const P = this.cfg.torre.parete;
@@ -256,14 +276,15 @@ export class Scena {
     const veste = { noce, campo, ottone: materialeOttone() };
     for (const pezzo of pezziDellaFacciata(t, P, piede)) this.aggiungi(pezzo.geometria, veste[pezzo.materiale], { getta: pezzo.materiale === 'noce', riceve: true });
 
-    const acero = new THREE.MeshStandardMaterial({ color: 0xdcc296, bumpMap: noce.bumpMap, bumpScale: 0.35, roughnessMap: noce.roughnessMap, roughness: 0.9, metalness: 0 });
-    const profili = [...t.scivoli.map((profilo) => ({ profilo, materiale: noce })), { profilo: t.rampa, materiale: acero }];
+    const corte = misureCorte(this.cfg);
+    const profili = [...t.scivoli.map((profilo) => ({ profilo, materiale: noce })), { profilo: t.rampa, materiale: velluto }];
     for (const { profilo, materiale } of profili) {
       // Il profilo sta nel piano z-y: la forma si estrude lungo il suo asse e si gira per il largo.
       const forma = new THREE.Shape(profilo.map(([z, y]) => new THREE.Vector2(z, Math.max(y, 0))));
       const g = new THREE.ExtrudeGeometry(forma, { depth: t.x1 - t.x0, bevelEnabled: false });
       g.rotateY(-Math.PI / 2);
       g.translate(t.x1, 0, 0);
+      if (materiale === velluto) vellutoDallAlto(g, corte);
       this.aggiungi(g, materiale, { getta: true, riceve: true });
     }
     const brace = new THREE.PointLight(0xffc27a, 26, 15, 2);

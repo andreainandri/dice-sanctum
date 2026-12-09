@@ -4,9 +4,9 @@ Un tavolo di dadi 3D con la fisica vera, fatto per giocare di ruolo con Claude C
 
 Si tira nel browser, in una torre dei dadi di noce: i dadi scendono fra gli scivoli, escono dall'arco e rotolano sul velluto, e ogni urto si sente. Appena si fermano, il tiro arriva alla sessione di Claude Code che fa il DM, attraverso un piccolo ponte locale e un server MCP. Il DM può anche chiedere un tiro: sul tavolo compare l'avviso col suo pulsante TIRA, e il risultato torna nella stessa chiamata. Anche i dadi del master (mostri, compagni) cadono sullo stesso vassoio, in una serie loro, e si guardano fermarsi. E quando non puoi stare al tavolo, puoi dire al master di tirare per te: rotolano lo stesso i tuoi dadi, e nel registro il tiro resta tuo.
 
-![Un tiro: i dadi di perla azzurra escono dall'arco della torre e si fermano sul velluto, e il totale compare in oro sulla targa; poi cadono i dadi rossi del master, e sulla targa compaiono i suoi due tiri con le etichette](docs/tiro.gif)
+![Il DM chiede un tiro salvezza su Destrezza nell'avviso in alto; si preme il TIRA dell'avviso, un d20 d'avorio esce dall'arco della torre e si ferma sul velluto verde, sulla targa compare 19 in oro, e il tiro entra nella cronaca segnato «chiesto dal DM»](docs/tiro.gif)
 
-![Il tavolo: la torre dei dadi di noce intagliato con la targa del totale, la corte di velluto borgogna, un d20 di perla azzurra tenuto e uno scartato, la richiesta del DM in alto e la cronaca dei tiri a destra](docs/tavolo.jpg)
+![Otto dadi di perla azzurra, dal d4 ai due d10 di un d100, escono dalla torre e si fermano sul velluto verde con 138 sulla targa; poi gli stessi dadi cambiano serie, una dopo l'altra: Zaffiro, Malachite, Avorio, Grafite e oro, Bufera, Carnevale, Ossidiana e oro, e di nuovo Perla azzurra](docs/sets.gif)
 
 *In English: [README.md](README.md)*
 
@@ -95,6 +95,8 @@ tail -n0 -F ~/.local/share/dice-sanctum/tiri.jsonl | grep --line-buffered '"type
 
 ## Al tavolo
 
+![Il tavolo: la torre dei dadi di noce intagliato con la targa del totale, la corte di velluto verde, un tiro con vantaggio con un d20 di perla azzurra tenuto e l'altro attenuato, una richiesta nuova del DM in alto e la cronaca dei tiri a destra](docs/tavolo.jpg)
+
 - **Il pannello dei dadi** a sinistra: un clic sul nome di un dado ne aggiunge uno, `+` e `−` cambiano il numero. Il campo della formula segue il pannello, e il pannello segue il campo.
 - **La formula**: `1d20+5`, `2d20kh1+5`, `4d6kh3`, `8d6`, `1d100`, `2d6+1d4-1`. Al più 30 dadi fisici per tiro (un d100 conta due dadi). L'etichetta, facoltativa, dice che cosa si tira.
 - **TIRA**, **Invio** nel campo o **Spazio** fuori dai campi: tira. **VANTAGGIO** e **SVANTAGGIO** tirano due d20 e tengono il più alto o il più basso, lasciando il campo com'è. **PULISCI** sgombra il tavolo: i dadi dal vassoio, il totale dalla targa, i campi e la cronaca. Dimentica soltanto la pagina: il registro tiene ogni tiro per il DM, e i tiri che aspettano ancora di arrivare al ponte restano in cronaca.
@@ -107,7 +109,14 @@ tail -n0 -F ~/.local/share/dice-sanctum/tiri.jsonl | grep --line-buffered '"type
 - **Lo stato del collegamento** in alto a destra. I tiri fatti da scollegati aspettano in coda, tenuta nella memoria del browser e quindi anche a finestra chiusa, e partono da soli appena il ponte risponde, ciascuno una volta.
 - **I tiri che il master fa per te**, quando gli hai detto che non puoi stare al tavolo: dalla torre escono i tuoi dadi, con una riga che dice «Il master tira per te», il totale va sulla targa come per i tuoi tiri, e la cronaca li segna «tirato dal master per te».
 
-![Un lancio che il master ha fatto al posto di chi gioca: due dadi di perla azzurra sul velluto, attacco e danni affiancati sulla targa, e in cronaca i due tiri segnati «tirato dal master per te», sopra il morso del lupo tirato dal master](docs/per-te.jpg)
+<p>
+<img src="docs/fireball.gif" width="49%" alt="Una palla di fuoco: otto d6 Carnevale, arancio zucca coi numeri neri, rotolano fuori dalla torre sul velluto verde, e sulla targa compare 35">
+<img src="docs/venti-naturale.gif" width="49%" alt="Un d20 Zaffiro esce dall'arco e si ferma con la gemma del 20 in alto: intorno al dado si accende un bagliore, e la targa mostra 25 con NATURALE 20 sotto">
+</p>
+
+![I dadi del master, sangue di bue: il d20 dell'ogre e i due d8 dei danni rotolano fuori dalla torre, e la targa mostra IL MASTER coi due tiri, il randello a 7 con l'1 naturale e i danni a 9](docs/dadi-del-master.gif)
+
+![Un lancio che il master ha fatto al posto di chi gioca: due dadi di perla azzurra sul velluto verde, attacco e danni affiancati sulla targa, e in cima alla cronaca i due tiri segnati «tirato dal master per te»; sopra, la richiesta del DM di un tiro salvezza su Costituzione è ancora aperta](docs/per-te.jpg)
 
 La pagina parla italiano o inglese, secondo la lingua del browser; `?lingua=it` o `?lingua=en` nell'indirizzo ne sceglie una. Si adatta alla finestra: sotto i 900 pixel di larghezza i dadi e la scelta della serie passano in una fascia sotto il vassoio e la cronaca si apre da un pulsante; nelle finestre basse le serie diventano una griglia di campioni, col nome di quella scelta nel titolo; nelle finestre alte e strette la torre si vede intera.
 
@@ -199,12 +208,12 @@ Due bias trovati e tolti per strada. Il primo: Rapier costruisce il contatto di 
 - **Il totale è testo della pagina**, posato sulla targa: la scena dice al foglio di stile dove cade la targa sulla tela, a ogni misura di finestra.
 - **Il suono è sintetizzato**, senza campioni registrati. Gli urti si ricavano dal moto dei dadi (un cambio brusco di velocità oltre a quello della gravità), quindi valgono allo stesso modo per un lancio simulato nella pagina e per la ripresa di un lancio del master. Un compressore e un limite morbido in uscita tengono trenta dadi sotto la saturazione.
 - **Le vene dei dadi** vengono da un rumore nello spazio, letto nel punto del dado che sta sotto ogni pixel della faccia: passano da una faccia all'altra senza interrompersi, come in un dado colato davvero. Le tele si dipingono all'avvio, senza immagini.
-- **Le trame** di noce, velluto e tavolo sono foto generate con FLUX (Black Forest Labs) e preparate per la scena: tolta la luce cotta nella foto, ricavati rilievo e ruvidezza. Caratteri e trame stanno nel progetto, e la pagina gira anche senza rete.
+- **Le trame** di noce, velluto e tavolo sono foto generate con FLUX (Black Forest Labs) e preparate per la scena: tolta la luce cotta nella foto, ricavati rilievo e ruvidezza, il velluto tinto di verde. Caratteri e trame stanno nel progetto, e la pagina gira anche senza rete.
 
 ## Sviluppo
 
 ```sh
-npm test            # 219 prove: notazione, geometrie, fisica, ripresa, urti, eventi, ponte, dadi del master e la loro serie, server MCP, plugin
+npm test            # 236 prove: notazione, geometrie, fisica, ripresa, urti, eventi, ponte, dadi del master e la loro serie, server MCP, plugin
 npm run typecheck
 npm run build       # la pagina in dist/client
 npm run dev         # la pagina dal codice su 127.0.0.1:4778, senza ponte

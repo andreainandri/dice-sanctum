@@ -1,7 +1,8 @@
 // I materiali del tavolo: noce, velluto, ottone, e la stanza che i dadi riflettono.
 // Noce della cornice, velluto del fondo e assi del tavolo vengono da foto generate con Flux (flux-3-image)
 // e preparate da ~/Immagini/Dice_Sanctum_trame/prepara.py: tolta la luce grande cotta nella foto, la media
-// portata al colore del tavolo, rilievo e ruvidezza ricavati dalla grana.
+// portata al colore del tavolo, rilievo e ruvidezza ricavati dalla grana. Il velluto, borgogna nella foto, è tinto
+// di verde da ricolora.py, nella stessa cartella, con le sue luci e le sue ombre.
 
 import * as THREE from 'three';
 
@@ -61,7 +62,10 @@ export function materialeLegno(o: {
   });
 }
 
-/** Velluto borgogna: la foto copre tutto il fondo; il riflesso radente del pelo lo dà la lucentezza («sheen»). */
+/**
+ * Velluto verde bottiglia: la foto copre tutto il fondo, e la rampa della torre la prende dall'alto; il riflesso
+ * radente del pelo lo dà la lucentezza («sheen»), d'un verde più chiaro (numero mio, scelto guardando gli scatti).
+ */
 export function materialeVelluto(colore: THREE.Texture, anisotropia: number): THREE.MeshPhysicalMaterial {
   colore.colorSpace = THREE.SRGBColorSpace;
   colore.anisotropy = anisotropia;
@@ -71,7 +75,7 @@ export function materialeVelluto(colore: THREE.Texture, anisotropia: number): TH
     metalness: 0,
     sheen: 1,
     sheenRoughness: 0.42,
-    sheenColor: new THREE.Color(0xb04a5c),
+    sheenColor: new THREE.Color(0x3f7a62),
   });
 }
 
